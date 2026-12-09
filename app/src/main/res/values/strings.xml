@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Protiti</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_learn">Learn</string>
+    <string name="nav_revision">Revision</string>
+    <string name="nav_statistics">Statistics</string>
+    <string name="nav_settings">Settings</string>
+    <string name="auth_title">Protiti</string>
+    <string name="auth_subtitle">Master পরিভাষা, প্রবাদ, এক কথায় প্রকাশ, বাগধারা, 501, Analogy, Idioms &amp; Spelling with smart MCQs and automatic difficulty tracking.</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="sign_out">Sign out</string>
+    <string name="reminder_channel_sound">Daily Study Reminder (Sound)</string>
+    <string name="reminder_channel_vibration">Daily Study Reminder (Vibration)</string>
+    <string name="reminder_channel_silent">Daily Study Reminder (Silent)</string>
+    <string name="reminder_notification_title">Time for your Protiti study session</string>
+    <string name="reminder_notification_body">Keep your streak alive with a quick study and MCQ review.</string>
+</resources>

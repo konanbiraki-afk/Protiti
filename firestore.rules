@@ -1,0 +1,265 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+             data.currentStreak is int && data.currentStreak >= 0 && data.currentStreak <= 36500 &&
+             data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 36500 &&
+             data.lastStudyEpochDay is int && data.lastStudyEpochDay >= -1 && data.lastStudyEpochDay <= 100000 &&
+             data.todayEpochDay is int && data.todayEpochDay >= 0 && data.todayEpochDay <= 100000 &&
+             data.todayStudiedCount is int && data.todayStudiedCount >= 0 && data.todayStudiedCount <= 10000 &&
+             data.todayXp is int && data.todayXp >= 0 && data.todayXp <= 100000 &&
+             data.totalStudySeconds is int && data.totalStudySeconds >= 0 && data.totalStudySeconds <= 100000000 &&
+             data.totalQuestionsAnswered is int && data.totalQuestionsAnswered >= 0 && data.totalQuestionsAnswered <= 10000000 &&
+             data.totalCorrectAnswers is int && data.totalCorrectAnswers >= 0 && data.totalCorrectAnswers <= 10000000 &&
+             data.revisionAttempts is int && data.revisionAttempts >= 0 && data.revisionAttempts <= 10000000 &&
+             data.revisionSuccesses is int && data.revisionSuccesses >= 0 && data.revisionSuccesses <= 10000000 &&
+             data.unlockedAchievements is list &&
+             data.unlockedAchievements.size() <= 50 &&
+             (data.unlockedAchievements.size() == 0 || data.unlockedAchievements[0] is string) &&
+             data.dailyChallengeDate is string && data.dailyChallengeDate.size() <= 20 &&
+             data.dailyChallengeCompleted is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserSettings(data) {
+      return data.themeId in ['MIDNIGHT_CYAN', 'SLATE_EMERALD', 'ABYSSAL_AMBER', 'OBSIDIAN_ROSE'] &&
+             data.fontSizeScale in ['SMALL', 'MEDIUM', 'LARGE', 'EXTRA_LARGE'] &&
+             data.dailyTarget is int && data.dailyTarget >= 5 && data.dailyTarget <= 200 &&
+             data.reminderEnabled is bool &&
+             data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+             data.reminderMinute is int && data.reminderMinute >= 0 && data.reminderMinute <= 59 &&
+             data.notificationMode in ['SOUND', 'VIBRATION', 'SILENT'] &&
+             data.preferTypingRecall is bool &&
+             data.autoPlayHaptics is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidItemProgress(data) {
+      return isValidId(data.categoryId) &&
+             data.categoryId.size() <= 64 &&
+             data.serial is int && data.serial >= 0 && data.serial <= 100000 &&
+             data.easeFactor is number && data.easeFactor >= 1.3 && data.easeFactor <= 5.0 &&
+             data.intervalDays is int && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+             data.repetitions is int && data.repetitions >= 0 && data.repetitions <= 10000 &&
+             data.lapses is int && data.lapses >= 0 && data.lapses <= 10000 &&
+             data.dueEpochDay is int && data.dueEpochDay >= 0 && data.dueEpochDay <= 100000 &&
+             data.lastReviewedEpochDay is int && data.lastReviewedEpochDay >= 0 && data.lastReviewedEpochDay <= 100000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 100000 &&
+             data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 100000 &&
+             data.activeMistake is bool &&
+             data.lastAttemptToken is string && data.lastAttemptToken.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDailyStat(data) {
+      return data.dateKey is string && data.dateKey.size() == 10 &&
+             data.epochDay is int && data.epochDay >= 0 && data.epochDay <= 100000 &&
+             data.studiedCount is int && data.studiedCount >= 0 && data.studiedCount <= 10000 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 10000 &&
+             data.xpEarned is int && data.xpEarned >= 0 && data.xpEarned <= 100000 &&
+             data.studySeconds is int && data.studySeconds >= 0 && data.studySeconds <= 86400 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudySession(data) {
+      return data.mode in ['FLASHCARD', 'MCQ', 'MATCHING', 'REVERSE_RECALL', 'MISTAKE_REVISION', 'DAILY_REVISION'] &&
+             isValidId(data.categoryId) &&
+             data.categoryId.size() <= 64 &&
+             data.localDate is string && data.localDate.size() == 10 &&
+             data.itemsPracticed is int && data.itemsPracticed >= 1 && data.itemsPracticed <= 500 &&
+             data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 500 &&
+             data.xpAwarded is int && data.xpAwarded >= 0 && data.xpAwarded <= 5000 &&
+             data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 86400 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'totalXp', 'currentStreak', 'longestStreak',
+                         'lastStudyEpochDay', 'todayEpochDay', 'todayStudiedCount', 'todayXp',
+                         'totalStudySeconds', 'totalQuestionsAnswered', 'totalCorrectAnswers',
+                         'revisionAttempts', 'revisionSuccesses', 'unlockedAchievements',
+                         'dailyChallengeDate', 'dailyChallengeCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'totalXp', 'currentStreak', 'longestStreak',
+                         'lastStudyEpochDay', 'todayEpochDay', 'todayStudiedCount', 'todayXp',
+                         'totalStudySeconds', 'totalQuestionsAnswered', 'totalCorrectAnswers',
+                         'revisionAttempts', 'revisionSuccesses', 'unlockedAchievements',
+                         'dailyChallengeDate', 'dailyChallengeCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'email', 'totalXp', 'currentStreak', 'longestStreak',
+                         'lastStudyEpochDay', 'todayEpochDay', 'todayStudiedCount', 'todayXp',
+                         'totalStudySeconds', 'totalQuestionsAnswered', 'totalCorrectAnswers',
+                         'revisionAttempts', 'revisionSuccesses', 'unlockedAchievements',
+                         'dailyChallengeDate', 'dailyChallengeCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         incoming().keys().hasAll([
+                           'themeId', 'fontSizeScale', 'dailyTarget', 'reminderEnabled',
+                           'reminderHour', 'reminderMinute', 'notificationMode',
+                           'preferTypingRecall', 'autoPlayHaptics', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'themeId', 'fontSizeScale', 'dailyTarget', 'reminderEnabled',
+                           'reminderHour', 'reminderMinute', 'notificationMode',
+                           'preferTypingRecall', 'autoPlayHaptics', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserSettings(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(settingId) &&
+                         isValidUserSettings(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'themeId', 'fontSizeScale', 'dailyTarget', 'reminderEnabled',
+                           'reminderHour', 'reminderMinute', 'notificationMode',
+                           'preferTypingRecall', 'autoPlayHaptics', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /progress/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll([
+                           'categoryId', 'serial', 'easeFactor', 'intervalDays',
+                           'repetitions', 'lapses', 'dueEpochDay', 'lastReviewedEpochDay',
+                           'correctCount', 'wrongCount', 'activeMistake',
+                           'lastAttemptToken', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'categoryId', 'serial', 'easeFactor', 'intervalDays',
+                           'repetitions', 'lapses', 'dueEpochDay', 'lastReviewedEpochDay',
+                           'correctCount', 'wrongCount', 'activeMistake',
+                           'lastAttemptToken', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidItemProgress(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidItemProgress(incoming()) &&
+                         incoming().categoryId == existing().categoryId &&
+                         incoming().serial == existing().serial &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'easeFactor', 'intervalDays', 'repetitions', 'lapses',
+                           'dueEpochDay', 'lastReviewedEpochDay', 'correctCount',
+                           'wrongCount', 'activeMistake', 'lastAttemptToken', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /daily_stats/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         incoming().keys().hasAll([
+                           'dateKey', 'epochDay', 'studiedCount', 'correctCount',
+                           'xpEarned', 'studySeconds', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'dateKey', 'epochDay', 'studiedCount', 'correctCount',
+                           'xpEarned', 'studySeconds', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyStat(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(dateKey) &&
+                         isValidDailyStat(incoming()) &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().epochDay == existing().epochDay &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'studiedCount', 'correctCount', 'xpEarned', 'studySeconds', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      match /history/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(sessionId) &&
+                         incoming().keys().hasAll([
+                           'mode', 'categoryId', 'localDate', 'itemsPracticed',
+                           'correctCount', 'xpAwarded', 'durationSeconds', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'mode', 'categoryId', 'localDate', 'itemsPracticed',
+                           'correctCount', 'xpAwarded', 'durationSeconds', 'createdAt'
+                         ]) &&
+                         isValidStudySession(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

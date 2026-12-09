@@ -1,0 +1,353 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User gamification summary, XP, local-date streaks, daily challenge, and aggregate study metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google profile."
+        },
+        "email": {
+          "type": "string",
+          "description": "Optional user email address."
+        },
+        "totalXp": {
+          "type": "integer",
+          "description": "Cumulative XP earned across sessions."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Consecutive active days ending on or before today (local date)."
+        },
+        "longestStreak": {
+          "type": "integer",
+          "description": "Highest achieved consecutive daily study streak."
+        },
+        "lastStudyEpochDay": {
+          "type": "integer",
+          "description": "User local epoch day of last qualifying study activity (-1 if never)."
+        },
+        "todayEpochDay": {
+          "type": "integer",
+          "description": "User local epoch day corresponding to todayStudiedCount and todayXp."
+        },
+        "todayStudiedCount": {
+          "type": "integer",
+          "description": "Number of items studied on todayEpochDay."
+        },
+        "todayXp": {
+          "type": "integer",
+          "description": "XP earned on todayEpochDay."
+        },
+        "totalStudySeconds": {
+          "type": "integer",
+          "description": "Total active study time in seconds."
+        },
+        "totalQuestionsAnswered": {
+          "type": "integer",
+          "description": "Total recall attempts across all modes."
+        },
+        "totalCorrectAnswers": {
+          "type": "integer",
+          "description": "Total successful recall attempts."
+        },
+        "revisionAttempts": {
+          "type": "integer",
+          "description": "Total revision-mode attempts (Daily/Mistake)."
+        },
+        "revisionSuccesses": {
+          "type": "integer",
+          "description": "Successful revision-mode attempts."
+        },
+        "unlockedAchievements": {
+          "type": "array",
+          "description": "List of unlocked achievement identifier keys (max 50)."
+        },
+        "dailyChallengeDate": {
+          "type": "string",
+          "description": "YYYY-MM-DD local date string of current daily challenge."
+        },
+        "dailyChallengeCompleted": {
+          "type": "boolean",
+          "description": "Whether the daily challenge bonus was claimed for dailyChallengeDate."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalXp",
+        "currentStreak",
+        "longestStreak",
+        "lastStudyEpochDay",
+        "todayEpochDay",
+        "todayStudiedCount",
+        "todayXp",
+        "totalStudySeconds",
+        "totalQuestionsAnswered",
+        "totalCorrectAnswers",
+        "revisionAttempts",
+        "revisionSuccesses",
+        "unlockedAchievements",
+        "dailyChallengeDate",
+        "dailyChallengeCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Synchronized theme, typography scale, daily study target, and reminder preferences.",
+      "type": "object",
+      "properties": {
+        "themeId": {
+          "type": "string",
+          "enum": ["MIDNIGHT_CYAN", "SLATE_EMERALD", "ABYSSAL_AMBER", "OBSIDIAN_ROSE"]
+        },
+        "fontSizeScale": {
+          "type": "string",
+          "enum": ["SMALL", "MEDIUM", "LARGE", "EXTRA_LARGE"]
+        },
+        "dailyTarget": {
+          "type": "integer"
+        },
+        "reminderEnabled": {
+          "type": "boolean"
+        },
+        "reminderHour": {
+          "type": "integer"
+        },
+        "reminderMinute": {
+          "type": "integer"
+        },
+        "notificationMode": {
+          "type": "string",
+          "enum": ["SOUND", "VIBRATION", "SILENT"]
+        },
+        "preferTypingRecall": {
+          "type": "boolean"
+        },
+        "autoPlayHaptics": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "themeId",
+        "fontSizeScale",
+        "dailyTarget",
+        "reminderEnabled",
+        "reminderHour",
+        "reminderMinute",
+        "notificationMode",
+        "preferTypingRecall",
+        "autoPlayHaptics",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItemProgress": {
+      "title": "ItemProgress",
+      "description": "Per-item SM-2 spaced repetition schedule and mistake tracking state.",
+      "type": "object",
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "enum": ["ENGLISH_VOCAB", "PROVERBS", "ONE_WORD", "ENGLISH_MCQ", "BAGDHARA", "BENGALI_MCQ"]
+        },
+        "serial": {
+          "type": "integer"
+        },
+        "easeFactor": {
+          "type": "number"
+        },
+        "intervalDays": {
+          "type": "integer"
+        },
+        "repetitions": {
+          "type": "integer"
+        },
+        "lapses": {
+          "type": "integer"
+        },
+        "dueEpochDay": {
+          "type": "integer"
+        },
+        "lastReviewedEpochDay": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "wrongCount": {
+          "type": "integer"
+        },
+        "activeMistake": {
+          "type": "boolean"
+        },
+        "lastAttemptToken": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "categoryId",
+        "serial",
+        "easeFactor",
+        "intervalDays",
+        "repetitions",
+        "lapses",
+        "dueEpochDay",
+        "lastReviewedEpochDay",
+        "correctCount",
+        "wrongCount",
+        "activeMistake",
+        "lastAttemptToken",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyStat": {
+      "title": "DailyStat",
+      "description": "Per-day local activity log for weekly charts and consistency tracking.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string"
+        },
+        "epochDay": {
+          "type": "integer"
+        },
+        "studiedCount": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "xpEarned": {
+          "type": "integer"
+        },
+        "studySeconds": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "dateKey",
+        "epochDay",
+        "studiedCount",
+        "correctCount",
+        "xpEarned",
+        "studySeconds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudySessionRecord": {
+      "title": "StudySessionRecord",
+      "description": "Immutable completed study session record.",
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["FLASHCARD", "MCQ", "MATCHING", "REVERSE_RECALL", "MISTAKE_REVISION", "DAILY_REVISION"]
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": ["ALL", "ENGLISH_VOCAB", "PROVERBS", "ONE_WORD", "ENGLISH_MCQ", "BAGDHARA", "BENGALI_MCQ"]
+        },
+        "localDate": {
+          "type": "string"
+        },
+        "itemsPracticed": {
+          "type": "integer"
+        },
+        "correctCount": {
+          "type": "integer"
+        },
+        "xpAwarded": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "mode",
+        "categoryId",
+        "localDate",
+        "itemsPracticed",
+        "correctCount",
+        "xpAwarded",
+        "durationSeconds",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user gamification profile and aggregate study progress."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Synchronized user theme, font size, target, and notification preferences."
+    },
+    "/users/{userId}/progress/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemProgress" },
+      "description": "Per-item SM-2 spaced repetition state and mistake flag."
+    },
+    "/users/{userId}/daily_stats/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStat" },
+      "description": "Daily local-date study totals for activity visualization."
+    },
+    "/users/{userId}/history/{sessionId}": {
+      "schema": { "$ref": "#/entities/StudySessionRecord" },
+      "description": "Immutable completed learning session history."
+    }
+  }
+}

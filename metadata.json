@@ -1,0 +1,8 @@
+{
+  "name": "Protiti",
+  "description": "Gamified English and Bengali vocabulary learning and exam preparation app with SM-2 spaced repetition, active recall, streaks, and Firebase cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
